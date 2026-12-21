@@ -27,7 +27,7 @@
       color: var(--cream);
       min-height: 100vh;
       overflow-x: hidden;
-      padding-bottom: 50px;
+      padding-bottom: 84px;
     }
 
     /* Snow Canvas */
@@ -266,6 +266,7 @@
       box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
       cursor: pointer;
       user-select: none;
+      touch-action: pan-y;
       transition: transform 0.25s ease;
     }
     .photo-card:active { transform: scale(0.98) rotate(-1deg); }
@@ -332,6 +333,19 @@
     }
     .t-date { color: var(--gold); font-weight: 800; font-size: 0.95rem; margin-bottom: 4px; }
     .t-item p { color: var(--muted); font-size: 0.92rem; }
+
+    /* Floating Music Toggle */
+    #musicToggle {
+      position: fixed;
+      bottom: 16px;
+      left: 16px;
+      z-index: 120;
+      display: none;
+      backdrop-filter: blur(10px);
+      background: rgba(45, 10, 22, 0.9);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
   </style>
 </head>
 <body>
@@ -401,7 +415,7 @@
     <section class="panel">
       <h2 class="section-title">📸 صورك وذكرياتنا (tap or swipe)</h2>
       <div class="deck-wrap">
-        <div class="photo-card" id="photoCard" title="اضغط للتنقل للصورة التالية">
+        <div class="photo-card" id="photoCard" title="اضغط أو اسحب للتنقل للصورة التالية">
           <img id="deckImg" src="images/h1.jpeg" alt="صورة سونة" />
           <div class="photo-caption" id="deckCaption"></div>
         </div>
@@ -435,6 +449,10 @@
       </div>
     </section>
   </div>
+
+  <!-- Background Song (starts when opening the envelope) -->
+  <audio id="bgSong" src="audio/song.mp3" preload="auto" loop></audio>
+  <button type="button" id="musicToggle" class="btn btn-ghost">⏸ إيقاف الأغنية</button>
 
   <script>
     document.addEventListener("DOMContentLoaded", () => {
@@ -498,7 +516,7 @@
       document.getElementById("unlockBtn").addEventListener("click", checkPass);
       passInput.addEventListener("keydown", (e) => { if (e.key === "Enter") checkPass(); });
 
-      // Letter
+      // Letter & Song
       const LETTER = `بص ي سونه ي قلبي وحياتي وعمري وكل حاجه كل حاجه بحبك اوي اوي جمالك وجمال عيونك وملامحك وكلامك واهتمامك سحرني ي حياتي عايزه اكمل معاك حياتي علطول وافضل جنبك ومعاك دايما ومش عايزاك تبعد عشان انا مش هسيبك تمشي الصراحه متزعلش مني لو بعمل حاجه بدايقك بس صدقني بحاول بحاول عشانك وعشان متبعدش عني بحب اشوفك كتير وكل شويه اقرا كلامنا واشوف صورك بحب شكلك اوي اوي وبحب عيونك وبحب اسمع صوتك وانت بتحكي بحب كل حاجه فيك وبحبك لما بطمني بحس انك مصدر امان ليا يمكن مش عارفه ابين حبي لكن بحاول بحب افتكر ذكرياتنا وكلامنا بكون معاك علي طبيعتي جدا بقيت جزء من حياتي ولما بتغيب عني شويه ببقي بجد هتجن مش عارفه ايه كل الحب ده بس حقيقي بحبك اوي وبتمنلك الخير كله يارب وده مش معاناه اني مش هميزك بس لما نتجوز هميزك هديك علقه تحفه بعدها اخدك في حضني ونسمع فيلم بحس نفسي ببقي هبله اوي بحب غيرتك عليا الصراحه وبحب شكلك وانت متعصب معرفش ليه بحب اتامل ملامحك تخيل لو مكنتش كلمتك مكناش هنكون كدا دلوقتي بص جت في دماغي دلوقتي اغنيه ايه وشكرلي الظرف اللي جمعنا هقوم ارقص دلوقتي بس لا لا عيب وبعدين ايه ي واد الحلاوه دي خف عليا طيب هيغمي عليا من كنت الحلويات ي سونه وعايزه اقولك بجد انك احلي حاجه حصلتلي وانا متاكده ان انت احلي واجمل هديه وقرار اخدته في حياتي بجد خليتني مبسوطه علطول ربنا يخليك ليا يحبيبي بحبك حب مش طبيعي ربنا يخليك ليا يارب وميحرمنيش منك ابدا وربنا يوفقك ويسعدك في حياتي بس انا اكون موجوده برضو يعني بص خلاص اعتمدتك جوزي خلاص مفيش مهرب اهو رمضان جي يعني بص هتجوزك هتجوزك لبست فيا خلاص وكدا كدا عجبك يعني بحبك اوي اوي ي عيوني`;
 
       let typeTimer = null;
@@ -513,10 +531,30 @@
           if (i >= LETTER.length) clearInterval(typeTimer);
         }, 16);
       }
+
+      const bgSong = document.getElementById("bgSong");
+      const musicToggle = document.getElementById("musicToggle");
+
       document.getElementById("openEnvelopeBtn").addEventListener("click", () => {
         envelopeScreen.classList.add("hidden");
         typeLetter();
+        musicToggle.style.display = "inline-flex";
+        bgSong.play().then(() => {
+          musicToggle.textContent = "⏸ إيقاف الأغنية";
+        }).catch(() => {
+          musicToggle.textContent = "▶ تشغيل الأغنية";
+        });
       });
+
+      musicToggle.addEventListener("click", () => {
+        if (bgSong.paused) {
+          bgSong.play().then(() => { musicToggle.textContent = "⏸ إيقاف الأغنية"; }).catch(() => {});
+        } else {
+          bgSong.pause();
+          musicToggle.textContent = "▶ تشغيل الأغنية";
+        }
+      });
+
       document.getElementById("replayLetterBtn").addEventListener("click", typeLetter);
       document.getElementById("showFullLetterBtn").addEventListener("click", () => {
         clearInterval(typeTimer);
@@ -535,7 +573,7 @@
       updateCounter();
       setInterval(updateCounter, 1000);
 
-      // Photos Deck (مطابق تماماً لامتدادات فولدر images عندك)
+      // Photos Deck (images/h1.jpeg ... images/h9.jpeg)
       const photos = [
         { src: "images/h1.jpeg", caption: "أنوار الكريسماس في حلاوتك" },
         { src: "images/h2.jpg",  caption: "أحلى شياكة في الدنيا" },
@@ -543,8 +581,8 @@
         { src: "images/h4.jpeg", caption: "بطل الجيم بتاعي" },
         { src: "images/h5.jpg",  caption: "الهيبة والشياكة" },
         { src: "images/h6.jpg",  caption: "قعدة ملك" },
-        { src: "images/h7.jpg", caption: "أحلى ضحكة في العالم" },
-        { src: "images/h8.jpeg",  caption: "قمر منور" },
+        { src: "images/h7.jpeg", caption: "أحلى ضحكة في العالم" },
+        { src: "images/h8.jpg",  caption: "قمر منور" },
         { src: "images/h9.jpeg", caption: "سونة قلبي وحياتي" }
       ];
       let idx = 0;
@@ -559,7 +597,25 @@
       renderPhoto();
       const nextPhoto = () => { idx = (idx + 1) % photos.length; renderPhoto(); };
       const prevPhoto = () => { idx = (idx - 1 + photos.length) % photos.length; renderPhoto(); };
-      document.getElementById("photoCard").addEventListener("click", nextPhoto);
+
+      const photoCard = document.getElementById("photoCard");
+      let touchStartX = 0;
+      photoCard.addEventListener("touchstart", (e) => {
+        touchStartX = e.changedTouches[0].clientX;
+      }, { passive: true });
+      photoCard.addEventListener("touchend", (e) => {
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        if (Math.abs(dx) > 40) {
+          if (dx < 0) nextPhoto();
+          else prevPhoto();
+        } else {
+          nextPhoto();
+        }
+      });
+      photoCard.addEventListener("click", (e) => {
+        if (e.detail === 0) return;
+        nextPhoto();
+      });
       document.getElementById("nextImgBtn").addEventListener("click", nextPhoto);
       document.getElementById("prevImgBtn").addEventListener("click", prevPhoto);
     });

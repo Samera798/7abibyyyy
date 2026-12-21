@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سميرة &amp; حسين (سونة) — قصة حبنا</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #16040a;
+      --bg-2: #2d0914;
+      --card: rgba(45, 10, 22, 0.82);
+      --cream: #fff5ea;
+      --muted: #e9c7d0;
+      --gold: #f0c97a;
+      --wax: #9e1b32;
+      --border: rgba(240, 201, 122, 0.25);
+      --shadow: 0 22px 55px rgba(0, 0, 0, 0.55);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: "Cairo", sans-serif;
+      background: radial-gradient(circle at top, var(--bg-2), var(--bg) 72%);
+      color: var(--cream);
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding-bottom: 50px;
+    }
+
+    /* Snow Canvas */
+    #snow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Overlays */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at center, rgba(58, 12, 26, 0.97), rgba(16, 4, 9, 0.99));
+      backdrop-filter: blur(12px);
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+    .overlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+
+    .gate-card {
+      width: 100%;
+      max-width: 410px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 32px 24px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      position: relative;
+      z-index: 2;
+    }
+    .gate-card h1, .gate-card h2 {
+      font-family: "Amiri", serif;
+      color: var(--gold);
+      font-size: 2rem;
+      margin-bottom: 8px;
+    }
+    .gate-card p { color: var(--muted); font-size: 0.95rem; margin-bottom: 18px; }
+
+    .pass-input {
+      width: 100%;
+      text-align: center;
+      font-size: 1.5rem;
+      letter-spacing: 3px;
+      padding: 12px 16px;
+      border-radius: 16px;
+      border: 1.5px solid var(--border);
+      background: rgba(0, 0, 0, 0.3);
+      color: var(--cream);
+      direction: ltr;
+      margin-bottom: 12px;
+    }
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0 16px;
+      direction: ltr;
+    }
+    .key-btn {
+      padding: 11px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--cream);
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 22px;
+      border-radius: 999px;
+      border: none;
+      font-family: "Cairo", sans-serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-gold {
+      background: linear-gradient(135deg, #d8a74a, #f5d88f);
+      color: #2b0913;
+      box-shadow: 0 10px 25px rgba(240, 201, 122, 0.28);
+    }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--cream);
+      border: 1px solid var(--border);
+    }
+    .hint-pill {
+      display: inline-block;
+      margin-bottom: 14px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(240, 201, 122, 0.12);
+      border: 1px dashed var(--gold);
+      color: var(--gold);
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .error-msg { color: #ff9eb5; font-size: 0.88rem; min-height: 22px; margin-bottom: 8px; }
+
+    .envelope {
+      width: 150px;
+      height: 102px;
+      margin: 14px auto 22px;
+      border-radius: 18px;
+      background: linear-gradient(145deg, #a81c36, #5e0c1b);
+      border: 1px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+      animation: floatEnv 2.4s ease-in-out infinite;
+    }
+    @keyframes floatEnv {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    /* Main Layout */
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 24px 16px 40px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero {
+      text-align: center;
+      padding: 34px 20px;
+      border-radius: 30px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--gold);
+      font-size: 0.82rem;
+      margin-bottom: 10px;
+      letter-spacing: 1px;
+    }
+    .hero h1 {
+      font-family: "Amiri", serif;
+      font-size: clamp(2.1rem, 5vw, 3.1rem);
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+    .hero p { color: var(--muted); margin-bottom: 22px; }
+
+    .counter-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 520px) {
+      .counter-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .counter-box {
+      padding: 14px 8px;
+      border-radius: 18px;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid var(--border);
+    }
+    .counter-num { font-size: 1.65rem; font-weight: 800; color: var(--gold); }
+    .counter-label { font-size: 0.82rem; color: var(--muted); }
+
+    section.panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 26px 20px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+    }
+    .section-title {
+      font-family: "Amiri", serif;
+      font-size: 1.85rem;
+      color: var(--gold);
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    /* Letter Card */
+    .letter-card {
+      font-family: "Amiri", serif;
+      font-size: 1.38rem;
+      line-height: 2.05;
+      padding: 24px 20px;
+      border-radius: 22px;
+      background: rgba(255, 245, 234, 0.04);
+      border: 1px dashed var(--gold);
+      white-space: pre-wrap;
+      min-height: 160px;
+    }
+    .letter-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    /* Swipeable Photo Deck */
+    .deck-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .photo-card {
+      width: 100%;
+      max-width: 340px;
+      background: #fff5ea;
+      color: #2d0914;
+      padding: 12px 12px 18px;
+      border-radius: 18px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.25s ease;
+    }
+    .photo-card:active { transform: scale(0.98) rotate(-1deg); }
+    .photo-card img {
+      width: 100%;
+      height: 390px;
+      object-fit: cover;
+      border-radius: 12px;
+      display: block;
+      background: #2d0914;
+    }
+    .photo-caption {
+      text-align: center;
+      margin-top: 10px;
+      font-family: "Amiri", serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+    .deck-controls {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .deck-counter { color: var(--gold); font-weight: 700; direction: ltr; }
+
+    /* Timeline with Wax Seals */
+    .timeline {
+      position: relative;
+      padding-right: 34px;
+      display: grid;
+      gap: 18px;
+    }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      right: 12px;
+      top: 8px;
+      bottom: 8px;
+      width: 2px;
+      background: linear-gradient(to bottom, var(--gold), transparent);
+    }
+    .t-item {
+      position: relative;
+      padding: 16px 18px;
+      border-radius: 20px;
+      background: rgba(0, 0, 0, 0.24);
+      border: 1px solid var(--border);
+    }
+    .t-item::before {
+      content: "❤";
+      position: absolute;
+      right: -33px;
+      top: 18px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--wax);
+      border: 2px solid var(--gold);
+      color: var(--gold);
+      font-size: 0.72rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .t-date { color: var(--gold); font-weight: 800; font-size: 0.95rem; margin-bottom: 4px; }
+    .t-item p { color: var(--muted); font-size: 0.92rem; }
+  </style>
+</head>
+<body>
+  <canvas id="snow"></canvas>
+
+  <!-- 1. Secret Word Gate -->
+  <div id="lockScreen" class="overlay">
+    <div class="gate-card">
+      <h1>سميرة &amp; حسين</h1>
+      <p>اكتب الـ secret word عشان نفتح حكايتنا</p>
+      <button type="button" id="hintBtn" class="hint-pill">تلميح الباس: 1\11 (اضغط للملء)</button>
+      <input id="passInput" class="pass-input" type="text" placeholder="1\11" autocomplete="off" />
+      <div class="keypad" id="keypad">
+        <button type="button" class="key-btn" data-key="1">1</button>
+        <button type="button" class="key-btn" data-key="2">2</button>
+        <button type="button" class="key-btn" data-key="3">3</button>
+        <button type="button" class="key-btn" data-key="4">4</button>
+        <button type="button" class="key-btn" data-key="5">5</button>
+        <button type="button" class="key-btn" data-key="6">6</button>
+        <button type="button" class="key-btn" data-key="7">7</button>
+        <button type="button" class="key-btn" data-key="8">8</button>
+        <button type="button" class="key-btn" data-key="9">9</button>
+        <button type="button" class="key-btn" data-key="\">\</button>
+        <button type="button" class="key-btn" data-key="0">0</button>
+        <button type="button" class="key-btn" data-key="DEL">⌫</button>
+      </div>
+      <div id="passError" class="error-msg"></div>
+      <button type="button" id="unlockBtn" class="btn btn-gold" style="width:100%;">دخول ❤️</button>
+    </div>
+  </div>
+
+  <!-- 2. Envelope Screen -->
+  <div id="envelopeScreen" class="overlay hidden">
+    <div class="gate-card">
+      <div class="envelope">💌</div>
+      <h2>my fav person — سونة</h2>
+      <p>افتح الظرف وشوف رسالتي وذكرياتنا سوا</p>
+      <button type="button" id="openEnvelopeBtn" class="btn btn-gold">افتح الرسالة ✨</button>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="container">
+    <section class="hero">
+      <div class="badge">my fav person ✨</div>
+      <h1>سميرة &amp; سونة</h1>
+      <p>بقالنا سوا من يوم 1 / 11 / 2026 الساعة 11 صباحاً</p>
+      <div class="counter-grid">
+        <div class="counter-box"><div class="counter-num" id="cDays">0</div><div class="counter-label">يوم</div></div>
+        <div class="counter-box"><div class="counter-num" id="cHours">0</div><div class="counter-label">ساعة</div></div>
+        <div class="counter-box"><div class="counter-num" id="cMins">0</div><div class="counter-label">دقيقة</div></div>
+        <div class="counter-box"><div class="counter-num" id="cSecs">0</div><div class="counter-label">ثانية</div></div>
+      </div>
+    </section>
+
+    <!-- Love Letter -->
+    <section class="panel">
+      <h2 class="section-title">💌 رسالتي ليك يا سونة</h2>
+      <div id="letterBox" class="letter-card"></div>
+      <div class="letter-actions">
+        <button type="button" id="replayLetterBtn" class="btn btn-ghost">↻ إعادة الكتابة</button>
+        <button type="button" id="showFullLetterBtn" class="btn btn-gold">عرض الرسالة كاملة</button>
+      </div>
+    </section>
+
+    <!-- Photos Deck -->
+    <section class="panel">
+      <h2 class="section-title">📸 صورك وذكرياتنا (tap or swipe)</h2>
+      <div class="deck-wrap">
+        <div class="photo-card" id="photoCard" title="اضغط للتنقل للصورة التالية">
+          <img id="deckImg" src="images/h1.jpeg" alt="صورة سونة" />
+          <div class="photo-caption" id="deckCaption"></div>
+        </div>
+        <div class="deck-controls">
+          <button type="button" id="prevImgBtn" class="btn btn-ghost">السابقة</button>
+          <span class="deck-counter" id="deckCounter">1 / 9</span>
+          <button type="button" id="nextImgBtn" class="btn btn-gold">التالية</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Timeline -->
+    <section class="panel">
+      <h2 class="section-title">🕯️ تواريخ مش هننساها</h2>
+      <div class="timeline">
+        <div class="t-item">
+          <div class="t-date">1 / 11 / 2026 — الساعة 11</div>
+          <strong>بداية حكايتنا</strong>
+          <p>اليوم والساعة اللي بقينا فيها مع بعض رسمياً.</p>
+        </div>
+        <div class="t-item">
+          <div class="t-date">31 / 11 / 2026</div>
+          <strong>يوم ما اتقابلنا</strong>
+          <p>أحلى يوم في حياتي وقلبي طاير من الفرحة.</p>
+        </div>
+        <div class="t-item">
+          <div class="t-date">12 / 12 / 2026</div>
+          <strong>يوم ما قالي بحبك</strong>
+          <p>الكلمة اللي خلت الدنيا كلها تضحك ليا.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      // Gentle snow effect
+      const snow = document.getElementById("snow");
+      const sctx = snow.getContext("2d");
+      let w, h, flakes = [];
+      const resizeSnow = () => {
+        w = snow.width = window.innerWidth;
+        h = snow.height = window.innerHeight;
+        flakes = Array.from({ length: 42 }, () => ({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: Math.random() * 2.2 + 0.8,
+          s: Math.random() * 0.7 + 0.3
+        }));
+      };
+      resizeSnow();
+      window.addEventListener("resize", resizeSnow);
+      (function drawSnow() {
+        sctx.clearRect(0, 0, w, h);
+        sctx.fillStyle = "rgba(255, 245, 234, 0.55)";
+        flakes.forEach((f) => {
+          sctx.beginPath();
+          sctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          sctx.fill();
+          f.y += f.s;
+          if (f.y > h) { f.y = -4; f.x = Math.random() * w; }
+        });
+        requestAnimationFrame(drawSnow);
+      })();
+
+      // Secret word gate
+      const lockScreen = document.getElementById("lockScreen");
+      const envelopeScreen = document.getElementById("envelopeScreen");
+      const passInput = document.getElementById("passInput");
+      const passError = document.getElementById("passError");
+      const normalize = (v) => v.trim().replace(/\s+/g, "").replace(/[\/\-]/g, "\\");
+
+      document.getElementById("hintBtn").addEventListener("click", () => {
+        passInput.value = "1\\11";
+        passError.textContent = "";
+      });
+      document.getElementById("keypad").addEventListener("click", (e) => {
+        const btn = e.target.closest(".key-btn");
+        if (!btn) return;
+        const k = btn.dataset.key;
+        if (k === "DEL") passInput.value = passInput.value.slice(0, -1);
+        else passInput.value += k;
+      });
+      const checkPass = () => {
+        const val = normalize(passInput.value);
+        if (["1\\11", "01\\11", "111"].includes(val)) {
+          passError.textContent = "";
+          lockScreen.classList.add("hidden");
+          envelopeScreen.classList.remove("hidden");
+        } else {
+          passError.textContent = "الباسورد غلط، جرب 1\\11";
+        }
+      };
+      document.getElementById("unlockBtn").addEventListener("click", checkPass);
+      passInput.addEventListener("keydown", (e) => { if (e.key === "Enter") checkPass(); });
+
+      // Letter
+      const LETTER = `بص ي سونه ي قلبي وحياتي وعمري وكل حاجه كل حاجه بحبك اوي اوي جمالك وجمال عيونك وملامحك وكلامك واهتمامك سحرني ي حياتي عايزه اكمل معاك حياتي علطول وافضل جنبك ومعاك دايما ومش عايزاك تبعد عشان انا مش هسيبك تمشي الصراحه متزعلش مني لو بعمل حاجه بدايقك بس صدقني بحاول بحاول عشانك وعشان متبعدش عني بحب اشوفك كتير وكل شويه اقرا كلامنا واشوف صورك بحب شكلك اوي اوي وبحب عيونك وبحب اسمع صوتك وانت بتحكي بحب كل حاجه فيك وبحبك لما بطمني بحس انك مصدر امان ليا يمكن مش عارفه ابين حبي لكن بحاول بحب افتكر ذكرياتنا وكلامنا بكون معاك علي طبيعتي جدا بقيت جزء من حياتي ولما بتغيب عني شويه ببقي بجد هتجن مش عارفه ايه كل الحب ده بس حقيقي بحبك اوي وبتمنلك الخير كله يارب وده مش معاناه اني مش هميزك بس لما نتجوز هميزك هديك علقه تحفه بعدها اخدك في حضني ونسمع فيلم بحس نفسي ببقي هبله اوي بحب غيرتك عليا الصراحه وبحب شكلك وانت متعصب معرفش ليه بحب اتامل ملامحك تخيل لو مكنتش كلمتك مكناش هنكون كدا دلوقتي بص جت في دماغي دلوقتي اغنيه ايه وشكرلي الظرف اللي جمعنا هقوم ارقص دلوقتي بس لا لا عيب وبعدين ايه ي واد الحلاوه دي خف عليا طيب هيغمي عليا من كنت الحلويات ي سونه وعايزه اقولك بجد انك احلي حاجه حصلتلي وانا متاكده ان انت احلي واجمل هديه وقرار اخدته في حياتي بجد خليتني مبسوطه علطول ربنا يخليك ليا يحبيبي بحبك حب مش طبيعي ربنا يخليك ليا يارب وميحرمنيش منك ابدا وربنا يوفقك ويسعدك في حياتي بس انا اكون موجوده برضو يعني بص خلاص اعتمدتك جوزي خلاص مفيش مهرب اهو رمضان جي يعني بص هتجوزك هتجوزك لبست فيا خلاص وكدا كدا عجبك يعني بحبك اوي اوي ي عيوني`;
+
+      let typeTimer = null;
+      const letterBox = document.getElementById("letterBox");
+      function typeLetter() {
+        clearInterval(typeTimer);
+        letterBox.textContent = "";
+        let i = 0;
+        typeTimer = setInterval(() => {
+          letterBox.textContent += LETTER.charAt(i);
+          i++;
+          if (i >= LETTER.length) clearInterval(typeTimer);
+        }, 16);
+      }
+      document.getElementById("openEnvelopeBtn").addEventListener("click", () => {
+        envelopeScreen.classList.add("hidden");
+        typeLetter();
+      });
+      document.getElementById("replayLetterBtn").addEventListener("click", typeLetter);
+      document.getElementById("showFullLetterBtn").addEventListener("click", () => {
+        clearInterval(typeTimer);
+        letterBox.textContent = LETTER;
+      });
+
+      // Live counter from 1/11/2026 11:00 AM
+      const startMs = new Date("2026-11-01T11:00:00").getTime();
+      function updateCounter() {
+        const diff = Math.max(0, Date.now() - startMs);
+        document.getElementById("cDays").textContent = Math.floor(diff / 86400000);
+        document.getElementById("cHours").textContent = Math.floor((diff % 86400000) / 3600000);
+        document.getElementById("cMins").textContent = Math.floor((diff % 3600000) / 60000);
+        document.getElementById("cSecs").textContent = Math.floor((diff % 60000) / 1000);
+      }
+      updateCounter();
+      setInterval(updateCounter, 1000);
+
+      // Photos Deck (مطابق تماماً لامتدادات فولدر images عندك)
+      const photos = [
+        { src: "images/h1.jpeg", caption: "أنوار الكريسماس في حلاوتك" },
+        { src: "images/h2.jpg",  caption: "أحلى شياكة في الدنيا" },
+        { src: "images/h3.jpeg", caption: "ذكرى لطيفة في إيدك" },
+        { src: "images/h4.jpeg", caption: "بطل الجيم بتاعي" },
+        { src: "images/h5.jpg",  caption: "الهيبة والشياكة" },
+        { src: "images/h6.jpg",  caption: "قعدة ملك" },
+        { src: "images/h7.jpg", caption: "أحلى ضحكة في العالم" },
+        { src: "images/h8.jpeg",  caption: "قمر منور" },
+        { src: "images/h9.jpeg", caption: "سونة قلبي وحياتي" }
+      ];
+      let idx = 0;
+      const deckImg = document.getElementById("deckImg");
+      const deckCaption = document.getElementById("deckCaption");
+      const deckCounter = document.getElementById("deckCounter");
+      const renderPhoto = () => {
+        deckImg.src = photos[idx].src;
+        deckCaption.textContent = photos[idx].caption;
+        deckCounter.textContent = `${idx + 1} / ${photos.length}`;
+      };
+      renderPhoto();
+      const nextPhoto = () => { idx = (idx + 1) % photos.length; renderPhoto(); };
+      const prevPhoto = () => { idx = (idx - 1 + photos.length) % photos.length; renderPhoto(); };
+      document.getElementById("photoCard").addEventListener("click", nextPhoto);
+      document.getElementById("nextImgBtn").addEventListener("click", nextPhoto);
+      document.getElementById("prevImgBtn").addEventListener("click", prevPhoto);
+    });
+  </script>
+</body>
+</html>
